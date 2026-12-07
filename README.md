@@ -9,6 +9,18 @@
 
 </div>
 
+## Problem statement
+
+Loan, credit-card and insurance companies in India get many customers through local agents, but tracking who
+referred whom, paying multi-level commissions correctly and checking agents' KYC is usually done in
+spreadsheets and WhatsApp, which leads to disputes and fraud.
+
+## Solution
+
+Refera gives affiliates a mobile app to refer leads and track earnings, gives admins a panel to move leads
+through a pipeline, and records every commission in an append-only ledger. Only affiliates who pass KYC
+(Aadhaar, PAN and bank) can withdraw.
+
 ## ✨ Highlights
 
 - Admins move leads through a pipeline
@@ -140,6 +152,27 @@ admin actions and a Security page for two-factor sign-in. Every consequential ac
 - SMS provider (MSG91 or Twilio): implement `SmsProvider`.
 - Payout provider (Razorpay Payouts or Cashfree Payouts). Payouts are currently marked paid by hand with a UTR.
 
+## Architecture
+
+```
+Expo mobile app (affiliates) ─┐
+React admin panel ────────────┼─> nginx (TLS, rate limits) -> Express 5 API -> Prisma 6 -> PostgreSQL
+packages/shared-types ────────┘        (OTP login, admin TOTP, lead pipeline, append-only commission ledger)
+```
+
+## Results
+
+- Converted leads pay multi-level commissions automatically, and the ledger is never edited in place.
+- Security built in: OTP lockout, admin password lockout and TOTP two-factor sign-in.
+
+## Limitations and future work
+
+- KYC, SMS and payout providers are still to be chosen (see **Still to decide**); payouts are marked paid by
+  hand with a UTR for now.
+
+
 ---
 
 <div align="center"><sub>Built by <a href="https://github.com/Mokshitsharma">Mokshit Sharma</a> · <a href="https://mokshitsharma27.vercel.app/">Portfolio</a> · <a href="https://www.linkedin.com/in/mokshit-sharma-75b5ab305">LinkedIn</a></sub></div>
+
+<!-- 8-layer -->
